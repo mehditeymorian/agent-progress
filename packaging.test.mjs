@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, existsSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
@@ -44,12 +44,53 @@ function launch(root, host) {
   return { ...config, args, cwd };
 }
 
-test("both marketplace entry points resolve to one bundled server", () => {
-  const codex = launch(codexRoot, "codex");
-  const grok = launch(process.cwd(), "grok");
-  assert.deepEqual(grok.args, codex.args);
-  assert.equal(grok.command, "node");
-  assert.equal(codex.command, "node");
+test("Grok GitHub import discovers a standalone plugin through its marketplace", async () => {
+  const market = json(".cursor-plugin/marketplace.json");
+  assert.match(market.name, /^[a-z0-9-]+$/);
+  assert.ok(market.owner.name);
+  const entries = market.plugins.filter(
+    (item) => item.name === "agent-progress",
+  );
+  assert.equal(entries.length, 1);
+  const { source } = entries[0];
+  assert.match(source, /^plugins\/[a-z0-9-]+$/);
+  const home = mkdtempSync(join(tmpdir(), "Grok Marketplace "));
+  const root = join(home, "agent-progress");
+  const client = new Client({ name: "marketplace-test", version: "1" });
+  try {
+    // Simulate the importer extracting only the directory named by source.
+    cpSync(source, root, { recursive: true });
+    const grok = launch(root, "grok");
+    const codex = launch(codexRoot, "codex");
+    assert.equal(grok.command, "node");
+    assert.equal(codex.command, "node");
+    assert.equal(grok.args[0], join(root, "server.mjs"));
+    assert.deepEqual(readFileSync(grok.args[0]), readFileSync(codex.args[0]));
+    await client.connect(
+      new StdioClientTransport({
+        ...grok,
+        env: {
+          ...grok.env,
+          HOME: home,
+          USERPROFILE: home,
+          PATH: process.env.PATH,
+        },
+      }),
+    );
+    assert.equal(client.getServerVersion().version, version);
+    const tools = await client.listTools();
+    const uri = tools.tools.find((t) => t.name === "create_execution")._meta.ui
+      .resourceUri;
+    const resource = await client.readResource({ uri });
+    assert.equal(
+      resource.contents[0].text,
+      readFileSync(join(codexRoot, "index.html"), "utf8"),
+    );
+    assert(existsSync(join(home, ".agent-progress", "grok-build.sqlite")));
+  } finally {
+    await client.close();
+    rmSync(home, { recursive: true, force: true });
+  }
 });
 
 test("Grok local copy launches independently and keeps Codex history separate", async () => {

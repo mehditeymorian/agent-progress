@@ -12,7 +12,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { grokFiles } from "./plugin-files.mjs";
+import { grokFiles, grokPlugin } from "./plugin-files.mjs";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const [target = "codex", ...extra] = process.argv.slice(2);
@@ -40,7 +40,7 @@ function installGrok() {
     for (const file of grokFiles) {
       const out = join(temp, file);
       mkdirSync(dirname(out), { recursive: true });
-      copyFileSync(join(root, file), out);
+      copyFileSync(join(root, grokPlugin, file), out);
     }
     // GUI apps may not inherit the shell's Node version manager or PATH.
     const configPath = join(temp, "mcp.json");

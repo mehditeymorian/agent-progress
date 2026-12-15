@@ -1,0 +1,11 @@
+{
+  "name": "agent-progress-tools",
+  "owner": { "name": "mehditeymorian" },
+  "plugins": [
+    {
+      "name": "agent-progress",
+      "source": "plugins/grok-build",
+      "description": "Track multi-step work with a live checklist and elapsed timer."
+    }
+  ]
+}

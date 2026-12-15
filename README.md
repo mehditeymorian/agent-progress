@@ -29,7 +29,8 @@ If the skill isn't selected automatically, ask for Agent Progress by name. Clien
 
 The installer copies the plugin to `~/.cursor/plugins/local/agent-progress`. It records the current Node executable in the installed copy so the desktop app can start it even when the shell uses a version manager. You can move the downloaded source folder afterward.
 
-- **Importing from a repository or disk** — Select the repository root containing `.cursor-plugin/plugin.json` and `mcp.json`. The nested `plugins/agent-progress` folder is the Codex package. Its launch paths won't expand in Grok Build. With direct import, `node` must be on the app's PATH.
+- **Import Marketplace** — In Customize, choose **From GitHub Repository**, enter `mehditeymorian/agent-progress`, and select **User**. After the marketplace loads, connect **Agent Progress**. The importer must have read access to the repository. If the import fails, check access to the [marketplace manifest](.cursor-plugin/marketplace.json) or use the local installer above.
+- **Import from Disk** — Select `plugins/grok-build` inside the extracted repository. This folder contains its own manifest, skill, server and widget. Direct imports require `node` on the desktop app's PATH. Use one installation method at a time.
 - **Replacing a failed install or updating** — Remove or disable any previous marketplace import. If the local plugin directory exists, move it outside `~/.cursor/plugins/local` first. The installer leaves existing folders untouched. Rerun the command and reload the window. Repeat this if the recorded Node executable moves.
 - **Plugin missing** — Check that your workspace permits [local plugin imports](https://docs.grok.com/build/agents-window/plugins). The desktop installer targets the Agents Window. The separate `grok` terminal UI uses a different plugin location.
 - **Uninstall** — Move the installed folder out of `~/.cursor/plugins/local` and reload the window.
@@ -65,9 +66,9 @@ Use pnpm 12 and Google Chrome. The development preview uses labeled sample data.
 
 ## Packaging
 
-The [Codex marketplace](.agents/plugins/marketplace.json) points to the portable plugin in `plugins/agent-progress`. [Grok Build](.cursor-plugin/plugin.json) loads the shared skill and server from the repository root using a separate [MCP configuration](mcp.json). Keep the two path variables distinct. Codex expands `${PLUGIN_ROOT}` while [Grok Build expands `${CURSOR_PLUGIN_ROOT}`](https://docs.grok.com/build/agents-window/reference/plugins).
+The [Codex marketplace](.agents/plugins/marketplace.json) points to `plugins/agent-progress`. The [Grok Build marketplace](.cursor-plugin/marketplace.json) points to `plugins/grok-build`. Each directory is independently installable. The build copies the shared files from the Codex package so both clients run the same code. Keep the two path variables distinct. Codex expands `${PLUGIN_ROOT}` while [Grok Build expands `${CURSOR_PLUGIN_ROOT}`](https://docs.grok.com/build/agents-window/reference/plugins).
 
-Run `pnpm release` with the system `zip` utility to build both hosts into one archive in `releases/`. The previous `pnpm release:codex` command is an alias. Keep both host manifests and the complete compiled plugin under version control. Update the version in the package, both plugin manifests, server and widget together.
+Run `pnpm release` with the system `zip` utility to build both hosts into one archive in `releases/`. The previous `pnpm release:codex` command is an alias. Commit both marketplace manifests and both complete plugin directories. Update the version in the package, both plugin manifests, server and widget together.
 
 ## Optional agent instructions
 

@@ -1,5 +1,5 @@
 * text=auto eol=lf
-plugins/agent-progress/index.html linguist-generated=true -diff
-plugins/agent-progress/server.mjs linguist-generated=true -diff
-plugins/agent-progress/THIRD_PARTY_NOTICES.txt linguist-generated=true
+plugins/*/index.html linguist-generated=true -diff
+plugins/*/server.mjs linguist-generated=true -diff
+plugins/*/THIRD_PARTY_NOTICES.txt linguist-generated=true
 pnpm-lock.yaml linguist-generated=true

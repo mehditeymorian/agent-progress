@@ -1,9 +1,9 @@
 {
   "name": "agent-progress",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Track multi-step work in Grok Build with a live checklist and elapsed timer.",
   "repository": "https://github.com/mehditeymorian/agent-progress",
   "license": "ISC",
-  "skills": "./plugins/agent-progress/skills/",
+  "skills": "./skills/",
   "mcpServers": "./mcp.json"
 }

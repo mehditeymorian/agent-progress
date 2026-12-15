@@ -1,18 +1,19 @@
-// Both clients use the same bundle. Only the host-specific manifests differ.
+// Marketplace clients can install just the selected subdirectory.
 export const plugin = "plugins/agent-progress";
-const shared = [
+export const grokPlugin = "plugins/grok-build";
+export const shared = [
   "LICENSE",
   "THIRD_PARTY_NOTICES.txt",
   "index.html",
   "server.mjs",
   "skills/agent-progress/SKILL.md",
-].map((name) => plugin + "/" + name);
+];
 export const grokFiles = [".cursor-plugin/plugin.json", "mcp.json", ...shared];
 export const releaseFiles = [
-  ...grokFiles,
+  ".cursor-plugin/marketplace.json",
+  ...grokFiles.map((name) => grokPlugin + "/" + name),
   ".agents/plugins/marketplace.json",
-  plugin + "/plugin.json",
-  plugin + "/mcp.json",
+  ...["plugin.json", "mcp.json", ...shared].map((name) => plugin + "/" + name),
   "plugin-files.mjs",
   "install.mjs",
   "README.md",

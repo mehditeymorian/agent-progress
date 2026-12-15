@@ -1,6 +1,8 @@
 import { build } from "esbuild";
-import { copyFile } from "node:fs/promises";
-const dest = "plugins/agent-progress";
+import { dirname } from "node:path";
+import { plugin as dest, grokPlugin, shared } from "./plugin-files.mjs";
+import { copyFile, mkdir } from "node:fs/promises";
+
 const result = await build({
   entryPoints: ["dist/server.js"],
   outfile: dest + "/server.mjs",
@@ -47,3 +49,10 @@ writeFileSync(
     .replace(/[ \t]+$/gm, "") + "\n",
 );
 await copyFile("LICENSE", dest + "/LICENSE");
+
+// A marketplace install must work without the repository or its sibling plugin.
+for (const name of shared) {
+  const target = grokPlugin + "/" + name;
+  await mkdir(dirname(target), { recursive: true });
+  await copyFile(dest + "/" + name, target);
+}

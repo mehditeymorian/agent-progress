@@ -7,13 +7,13 @@ import {
   rmdirSync,
 } from "node:fs";
 import { resolve } from "node:path";
-import { plugin, releaseFiles } from "./plugin-files.mjs";
+import { plugin, grokPlugin, releaseFiles } from "./plugin-files.mjs";
 
 const versionOf = (file) => JSON.parse(readFileSync(file, "utf8")).version;
 const version = versionOf("package.json");
 if (
   !/^\d+\.\d+\.\d+$/.test(version) ||
-  [plugin + "/plugin.json", ".cursor-plugin/plugin.json"].some(
+  [plugin + "/plugin.json", grokPlugin + "/.cursor-plugin/plugin.json"].some(
     (file) => versionOf(file) !== version,
   )
 )

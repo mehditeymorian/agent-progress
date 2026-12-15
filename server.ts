@@ -164,7 +164,7 @@ function mutate(
   }
 }
 function server() {
-  const s = new McpServer({ name: "agent-progress", version: "1.2.0" });
+  const s = new McpServer({ name: "agent-progress", version: "1.2.1" });
   registerAppResource(s, "Agent Progress", uri, {}, async () => ({
     contents: [
       {
