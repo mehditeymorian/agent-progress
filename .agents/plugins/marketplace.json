@@ -1,0 +1,5 @@
+{
+  "name":"agent-progress-tools",
+  "interface":{"displayName":"Agent Progress"},
+  "plugins":[{"name":"agent-progress","source":{"source":"local","path":"./plugins/agent-progress"},"policy":{"installation":"AVAILABLE","authentication":"ON_INSTALL"},"category":"Productivity"}]
+}
