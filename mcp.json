@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "agent_progress": {
+      "command": "node",
+      "args": ["${CURSOR_PLUGIN_ROOT}/plugins/agent-progress/server.mjs"],
+      "cwd": "${CURSOR_PLUGIN_ROOT}",
+      "env": { "AGENT_PROGRESS_HOST": "grok-build" }
+    }
+  }
+}

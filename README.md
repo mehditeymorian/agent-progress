@@ -1,46 +1,57 @@
-# Agent Progress for Codex
+# Agent Progress
 
-A live checklist and elapsed timer in the conversation. Codex reports real progress to a local SQLite database. The plugin includes a usage skill and the compiled MCP server and widget.
+A live checklist and elapsed timer for **Codex** and **Grok Build desktop**. The agent reports what it starts, completes, or needs to retry. One card follows the task throughout the conversation.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.png">
-  <img src="docs/images/chat-light.png" alt="Agent Progress in a Codex conversation with two tasks complete, payment checks running, one pending task, and 1 minute 24 seconds elapsed." width="800">
-</picture>
+| Light | Dark |
+| --- | --- |
+| ![Light chat with two completed tasks and a running payment check](docs/images/chat-light.png) | ![Dark chat with the same checklist and elapsed timer](docs/images/chat-dark.png) |
 
-*AI-generated chat previews · [Light](docs/images/chat-light.png) · [Dark](docs/images/chat-dark.png)*
+*AI-generated examples. The surrounding chat and card layout depend on the host.*
 
-## Install
+## Quick start
 
-Use Node.js 24 or 22.21+ and a recent Codex with plugin support.
+Use Node.js 24 or 22.21+ and a recent client with plugin support. [Download the repository ZIP](https://github.com/mehditeymorian/agent-progress/archive/refs/heads/main.zip) and extract it, or clone this repository. In a terminal in the extracted folder, run the command for your client.
+
+| Client | Install | Next step |
+| --- | --- | --- |
+| Codex | `node install.mjs codex` | Open a new conversation. |
+| Grok Build desktop (Agents Window) | `node install.mjs grok` | Run **Developer: Reload Window** from the command palette, then start a new chat. |
+
+You can run both commands on the same machine. The repository includes the compiled server, widget and agent skill. No build, pnpm, tunnel, API key or edits to AGENTS.md are required.
+
+Try this in a fresh conversation with the plugin enabled.
+
+> Use Agent Progress to review this repository, run its tests, and summarize the findings. Start one checklist and update it as you work.
+
+If the skill isn't selected automatically, ask for Agent Progress by name. Clients without inline MCP Apps support receive text results.
+
+### Grok Build desktop
+
+The installer copies the plugin to `~/.cursor/plugins/local/agent-progress`. It records the current Node executable in the installed copy so the desktop app can start it even when the shell uses a version manager. You can move the downloaded source folder afterward.
+
+- **Importing from a repository or disk** — Select the repository root containing `.cursor-plugin/plugin.json` and `mcp.json`. The nested `plugins/agent-progress` folder is the Codex package. Its launch paths won't expand in Grok Build. With direct import, `node` must be on the app's PATH.
+- **Replacing a failed install or updating** — Remove or disable any previous marketplace import. If the local plugin directory exists, move it outside `~/.cursor/plugins/local` first. The installer leaves existing folders untouched. Rerun the command and reload the window. Repeat this if the recorded Node executable moves.
+- **Plugin missing** — Check that your workspace permits [local plugin imports](https://docs.grok.com/build/agents-window/plugins). The desktop installer targets the Agents Window. The separate `grok` terminal UI uses a different plugin location.
+- **Uninstall** — Move the installed folder out of `~/.cursor/plugins/local` and reload the window.
+
+### Codex
+
+The local installer registers a marketplace and installs the plugin. `node install.mjs` still defaults to Codex. It also checks for a CLI bundled with the macOS desktop app. Keep the local checkout available for marketplace refreshes.
+
+With a current Codex CLI, you can instead install directly from GitHub.
 
 ```sh
 codex plugin marketplace add mehditeymorian/agent-progress
 codex plugin add agent-progress@agent-progress-tools
 ```
 
-Open a new Codex conversation and try
-
-> Use Agent Progress to review this repository, run its tests, and summarize the findings.
-
-### Alternative local installer
-
-[Download the repository ZIP](https://github.com/mehditeymorian/agent-progress/archive/refs/heads/main.zip) and extract it, or clone the repository. From its folder run
-
-```sh
-node install.mjs
-```
-
-The installer detects the CLI bundled with the macOS desktop app. Keep the unpacked folder available for marketplace refreshes. Neither installation method requires a build, pnpm, an API key, a tunnel or changes to AGENTS.md.
-
-Use the skill explicitly if Codex does not select it automatically. Clients without inline UI receive text results. If the desktop app cannot find Node, ensure node is on its PATH and restart it.
-
-**Existing standalone installation** — The installer leaves an existing agent_progress registration alone. To switch, first inspect it with `codex mcp get agent_progress`. If it is the standalone server, run `codex mcp remove agent_progress`, then `node install.mjs`. Removing the registration leaves the database in place.
-
-**Uninstall** — Run `codex plugin remove agent-progress@agent-progress-tools`, then `codex plugin marketplace remove agent-progress-tools` in a recent CLI. Keep the database if you want to resume prior tasks.
+- **Existing standalone installation** — Inspect it with `codex mcp get agent_progress`. To switch from a manual registration, run `codex mcp remove agent_progress` before installing the plugin.
+- **Older CLI** — Run `node cli.mjs codex` from the source checkout for standalone MCP registration.
+- **Uninstall** — Run `codex plugin remove agent-progress@agent-progress-tools`, then `codex plugin marketplace remove agent-progress-tools`.
 
 ## Storage
 
-The database is ~/.agent-progress/progress.sqlite unless PROGRESS_DB is set. History and write access are shared across conversations using the same database. Keep secrets out of task titles and details. Data persists until removed.
+The local databases are separate by default. Codex uses `~/.agent-progress/progress.sqlite` and Grok Build uses `~/.agent-progress/grok-build.sqlite`. A server with `PROGRESS_DB` set uses that path instead. Within a database all connected conversations share history and write access. Keep secrets out of task titles and details. Uninstalling the plugin leaves history in place.
 
 ## Development
 
@@ -50,13 +61,13 @@ pnpm test
 pnpm dev
 ```
 
-Use pnpm 12 and Google Chrome. The development preview uses labeled sample data. The tests launch the bundled server and a Chrome MCP Apps test host. They verify live updates, layout, timer behavior and persistence. Native rendering can vary by Codex version.
+Use pnpm 12 and Google Chrome. The development preview uses labeled sample data. Tests launch the packaged MCP servers, check the desktop installer in an isolated home, and exercise the live card, timer, layout and persistence through a Chrome MCP Apps host. Native desktop rendering and workspace permissions still need to be checked in each client.
 
-For an older CLI without plugins, run `node cli.mjs codex` from the source checkout to register the standalone server.
+## Packaging
 
-## Releases
+The [Codex marketplace](.agents/plugins/marketplace.json) points to the portable plugin in `plugins/agent-progress`. [Grok Build](.cursor-plugin/plugin.json) loads the shared skill and server from the repository root using a separate [MCP configuration](mcp.json). Keep the two path variables distinct. Codex expands `${PLUGIN_ROOT}` while [Grok Build expands `${CURSOR_PLUGIN_ROOT}`](https://docs.grok.com/build/agents-window/reference/plugins).
 
-Run `pnpm release:codex` with the system `zip` utility installed. The release archive goes into the ignored `releases/` directory. Keep the marketplace manifest and the complete plugin directory under version control so users can install directly. Update the version in the package, plugin manifest, server and widget together. Rebuild before committing changes to the plugin.
+Run `pnpm release` with the system `zip` utility to build both hosts into one archive in `releases/`. The previous `pnpm release:codex` command is an alias. Keep both host manifests and the complete compiled plugin under version control. Update the version in the package, both plugin manifests, server and widget together.
 
 ## Optional agent instructions
 

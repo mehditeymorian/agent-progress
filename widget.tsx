@@ -84,7 +84,7 @@ const seconds = (ms: number) =>
   Math.floor(ms / 60000) + "m " + Math.floor((ms / 1000) % 60) + "s";
 const demo = window.parent === window && import.meta.env.DEV;
 const app = new App(
-  { name: "Agent Progress", version: "1.1.0" },
+  { name: "Agent Progress", version: "1.2.0" },
   {},
   { autoResize: false },
 );

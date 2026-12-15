@@ -1,6 +1,6 @@
 ---
 name: agent-progress
-description: Track progress for multi-step Codex tasks with a live checklist. Use when planning and executing several steps, including implementation and testing. Skip simple questions and trivial edits.
+description: Track progress for multi-step tasks in Codex and Grok Build with a live checklist. Use when planning and executing several steps, including implementation and testing. Skip simple questions and trivial edits.
 ---
 
 Use the agent_progress MCP tools for a single execution per task. If the task is already tracked, continue that execution. Call create_execution before work with a flat list of concise main tasks and stable IDs. Include verification. Save the returned id as executionId.

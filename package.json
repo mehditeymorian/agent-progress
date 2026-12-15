@@ -1,15 +1,17 @@
 {
-  "name": "agent-progress-codex",
-  "version": "1.1.0",
-  "description": "A live checklist and elapsed timer for Codex.",
+  "name": "agent-progress",
+  "version": "1.2.0",
+  "description": "A live checklist and elapsed timer for Codex and Grok Build.",
   "packageManager": "pnpm@12.21.0",
   "scripts": {
-    "test": "pnpm run build && tsx test.ts",
+    "test": "pnpm run build && node --test packaging.test.mjs && tsx test.ts",
     "build": "tsc && vite build && tsc -p tsconfig.server.json && node build-plugin.mjs",
     "start": "node cli.mjs",
     "dev": "vite",
-    "release:codex": "pnpm run build && node release.mjs",
-    "setup:codex": "node install.mjs"
+    "release:codex": "pnpm run release",
+    "setup:codex": "node install.mjs codex",
+    "setup:grok": "node install.mjs grok",
+    "release": "pnpm run build && node release.mjs"
   },
   "license": "ISC",
   "type": "module",
