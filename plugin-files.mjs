@@ -17,6 +17,8 @@ export const releaseFiles = [
   "plugin-files.mjs",
   "install.mjs",
   "README.md",
+  "docs/images/card-light.png",
+  "docs/images/card-dark.png",
   "docs/images/chat-light.png",
   "docs/images/chat-dark.png",
   "LICENSE",

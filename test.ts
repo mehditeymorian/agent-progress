@@ -40,15 +40,17 @@ try {
   );
   const html = String(
     (
-      (await c.readResource({ uri: "ui://progress/checklist-v2.html" }))
+      (await c.readResource({ uri: "ui://progress/checklist-v3.html" }))
         .contents[0] as { text: string }
     ).text,
   );
+  const title =
+    "I’ll verify the checkout flow and prepare the release preview.";
   const initial = await c.callTool({
     name: "create_execution",
     arguments: {
       requestId: "1",
-      title: "Release",
+      title,
       tasks: [{ id: "a", title: "Long".repeat(90), status: "running" }],
     },
   });
@@ -107,6 +109,23 @@ try {
     );
     const f = page.frameLocator("iframe");
     await f.getByRole("timer").waitFor();
+    const heading = f.getByRole("heading", {
+      level: 2,
+      name: title,
+      exact: true,
+    });
+    await heading.waitFor();
+    const layout = await heading.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return {
+        bottom: rect.bottom,
+        lines: rect.height / parseFloat(getComputedStyle(el).lineHeight),
+        listTop: document.querySelector("ul")!.getBoundingClientRect().top,
+      };
+    });
+    assert(layout.bottom <= layout.listTop);
+    if (width === 320) assert(layout.lines > 1);
+    assert.equal(await f.getByRole("region", { name: title }).count(), 1);
     assert.equal(
       await f.locator("button, select, progress, [role=progressbar]").count(),
       0,
@@ -212,6 +231,7 @@ try {
     status: "completed",
   });
   await f.locator("li .completed").nth(1).waitFor();
+  assert.equal(await f.getByRole("heading").innerText(), title);
   const finalTime = await timer.innerText();
   await page.close();
   await c.close();

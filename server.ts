@@ -74,7 +74,7 @@ const ref = { executionId: z.uuid() },
     expectedVersion: z.int().optional(),
     metrics: metrics.optional(),
   };
-const uri = "ui://progress/checklist-v2.html";
+const uri = "ui://progress/checklist-v3.html";
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 function check(ok: unknown, msg: string): asserts ok {
   if (!ok) throw Error(msg);
@@ -164,7 +164,7 @@ function mutate(
   }
 }
 function server() {
-  const s = new McpServer({ name: "agent-progress", version: "1.2.1" });
+  const s = new McpServer({ name: "agent-progress", version: "1.2.2" });
   registerAppResource(s, "Agent Progress", uri, {}, async () => ({
     contents: [
       {
@@ -241,7 +241,7 @@ function server() {
   }
   tool(
     "create_execution",
-    "Start Agent Progress once. Supply a flat list of main tasks with stable IDs. Put supporting steps in details.",
+    "Start Agent Progress once. Use a short sentence describing the goal as the visible card title. Supply a flat list of main tasks with stable IDs. Put supporting steps in details.",
     { ...write, title, tasks: z.array(task).max(300).optional() },
     (a) =>
       mutate(a, (r) => {

@@ -84,7 +84,7 @@ const seconds = (ms: number) =>
   Math.floor(ms / 60000) + "m " + Math.floor((ms / 1000) % 60) + "s";
 const demo = window.parent === window && import.meta.env.DEV;
 const app = new App(
-  { name: "Agent Progress", version: "1.2.1" },
+  { name: "Agent Progress", version: "1.2.2" },
   {},
   { autoResize: false },
 );
@@ -128,7 +128,7 @@ function Root() {
       ];
       set({
         id: "sample",
-        title: "Ship checkout improvements",
+        title: "I’ll verify the checkout flow before release.",
         tasks,
         status: "running",
         version: 1,
@@ -208,7 +208,10 @@ function Root() {
       {demo && <small className="block mb-2">Demo · Sample data</small>}
       {warning && <p role="alert">{warning}</p>}
       {run ? (
-        <section aria-label={run.title}>
+        <section aria-labelledby="execution-title">
+          <h2 id="execution-title" dir="auto">
+            {run.title}
+          </h2>
           <ul aria-live="polite">
             {run.tasks.map((t) => (
               <motion.li

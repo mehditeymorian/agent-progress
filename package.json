@@ -1,6 +1,6 @@
 {
   "name": "agent-progress",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "A live checklist and elapsed timer for Codex and Grok Build.",
   "packageManager": "pnpm@12.21.0",
   "scripts": {

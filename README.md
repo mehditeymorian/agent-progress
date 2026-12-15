@@ -2,11 +2,12 @@
 
 A live checklist and elapsed timer for **Codex** and **Grok Build desktop**. The agent reports what it starts, completes, or needs to retry. One card follows the task throughout the conversation.
 
-| Light | Dark |
-| --- | --- |
-| ![Light chat with two completed tasks and a running payment check](docs/images/chat-light.png) | ![Dark chat with the same checklist and elapsed timer](docs/images/chat-dark.png) |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-dark.png">
+  <img src="docs/images/card-light.png" alt="A checklist titled I’ll verify the checkout flow before release, with two completed tasks and a running timer.">
+</picture>
 
-*AI-generated examples. The surrounding chat and card layout depend on the host.*
+[Light demo](docs/images/card-light.png) · [Dark demo](docs/images/card-dark.png) · Earlier AI-generated chat examples in [light](docs/images/chat-light.png) and [dark](docs/images/chat-dark.png) themes
 
 ## Quick start
 
@@ -90,7 +91,7 @@ If the host shows no widget, maintain a concise Markdown checklist in chat.
 
 - Example creation arguments are `{"requestId":"run42-start","title":"Verify build","tasks":[{"id":"build","title":"Build","status":"running"}]}`. Use globally unique request keys across runs. A replay returns current state without repeating the mutation.
 - Send `{"executionId":"<uuid>","requestId":"run42-build","task":{"id":"build","status":"completed","durationMs":9400},"metrics":{"passed":5}}` to update_task only if these are observed values. Batch writes take tasks. add_task appends one main task. Metrics are absolute filesModified, passed and failed counts. State changes clear old error and duration. Optional expectedVersion rejects stale writes.
-- All eight task states are supported. The widget shows only task titles, status icons and elapsed time. Inspect details and errors with get_execution. Older executions display all saved entries in insertion order without nesting. Final failure and cancellation preserve the last recorded task states. Closed executions are immutable. Limits are 300 tasks and under 180 KB serialized per execution.
+- All eight task states are supported. The card shows the execution title above the task list, with status icons and elapsed time. Inspect details and errors with get_execution. Older executions display all saved entries in insertion order without nesting. Final failure and cancellation preserve the last recorded task states. Closed executions are immutable. Limits are 300 tasks and under 180 KB serialized per execution.
 - get_execution takes executionId and optional knownVersion. The bridge polls after host result delivery, backing off to three times the base interval (3000 ms by default, set VITE_REFRESH_MS from 1000 to 30000 at build time) on unchanged data and up to 60 seconds on errors. Final runs stop polling. Remount requires the host to replay the original result. Use list_executions for history in pages of 30 with offset.
 - [Other MCP Apps clients](https://modelcontextprotocol.io/extensions/apps/overview) such as Claude Desktop may support inline resources. Clients need iframe initialization, tool result delivery and app-to-server tool calls for live updates. Plain MCP clients can query snapshots. No host automatically updates existing chat text.
 
