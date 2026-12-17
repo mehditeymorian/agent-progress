@@ -1,0 +1,11 @@
+{
+  "name": "agent-progress-tools",
+  "owner": { "name": "mehditeymorian" },
+  "plugins": [
+    {
+      "name": "agent-progress",
+      "source": "./plugins/vscode",
+      "description": "Track multi-step work in VS Code with a live checklist and elapsed timer."
+    }
+  ]
+}

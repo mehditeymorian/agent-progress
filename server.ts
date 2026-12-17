@@ -16,15 +16,12 @@ process.umask(0o077);
 const dataDir = join(homedir(), ".agent-progress");
 if (!process.env.PROGRESS_DB)
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
-const db = new DatabaseSync(
-  process.env.PROGRESS_DB ||
-    join(
-      dataDir,
-      process.env.AGENT_PROGRESS_HOST === "grok-build"
-        ? "grok-build.sqlite"
-        : "progress.sqlite",
-    ),
-);
+const host = process.env.AGENT_PROGRESS_HOST;
+const database =
+  host && ["grok-build", "antigravity", "vscode"].includes(host)
+    ? host + ".sqlite"
+    : "progress.sqlite";
+const db = new DatabaseSync(process.env.PROGRESS_DB || join(dataDir, database));
 db.exec(`PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY,data TEXT,updated INTEGER);
 CREATE TABLE IF NOT EXISTS requests(key TEXT PRIMARY KEY,args TEXT,id TEXT);`);
@@ -164,7 +161,7 @@ function mutate(
   }
 }
 function server() {
-  const s = new McpServer({ name: "agent-progress", version: "1.2.2" });
+  const s = new McpServer({ name: "agent-progress", version: "1.3.0" });
   registerAppResource(s, "Agent Progress", uri, {}, async () => ({
     contents: [
       {

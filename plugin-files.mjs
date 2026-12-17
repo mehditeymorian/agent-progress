@@ -1,6 +1,5 @@
-// Marketplace clients can install just the selected subdirectory.
+// Each client can install just its selected subdirectory.
 export const plugin = "plugins/agent-progress";
-export const grokPlugin = "plugins/grok-build";
 export const shared = [
   "LICENSE",
   "THIRD_PARTY_NOTICES.txt",
@@ -8,12 +7,34 @@ export const shared = [
   "server.mjs",
   "skills/agent-progress/SKILL.md",
 ];
-export const grokFiles = [".cursor-plugin/plugin.json", "mcp.json", ...shared];
+
+export const packages = {
+  codex: { dir: plugin, manifest: "plugin.json", config: "mcp.json" },
+  grok: {
+    dir: "plugins/grok-build",
+    manifest: ".cursor-plugin/plugin.json",
+    config: "mcp.json",
+  },
+  antigravity: {
+    dir: "plugins/antigravity",
+    manifest: "plugin.json",
+    config: "mcp_config.json",
+    assets: ["logo.svg"],
+  },
+  vscode: { dir: "plugins/vscode", manifest: "plugin.json", config: "mcp.json" },
+};
+
+export function filesFor({ manifest, config, assets = [] }) {
+  return [manifest, config, ...assets, ...shared];
+}
+
 export const releaseFiles = [
   ".cursor-plugin/marketplace.json",
-  ...grokFiles.map((name) => grokPlugin + "/" + name),
   ".agents/plugins/marketplace.json",
-  ...["plugin.json", "mcp.json", ...shared].map((name) => plugin + "/" + name),
+  ".github/plugin/marketplace.json",
+  ...Object.values(packages).flatMap((pkg) =>
+    filesFor(pkg).map((name) => pkg.dir + "/" + name),
+  ),
   "plugin-files.mjs",
   "install.mjs",
   "README.md",

@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, existsSync } from "node:fs";
+import {
+  cpSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  existsSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
@@ -29,8 +36,13 @@ function launch(root, host) {
     "SKILL.md",
   );
   assert.match(readFileSync(skill, "utf8"), /create_execution/);
-  const config = json(join(root, manifest.mcpServers ?? "mcp.json")).mcpServers
-    .agent_progress;
+  const configFile =
+    host === "antigravity"
+      ? "mcp_config.json"
+      : (manifest.mcpServers ?? "mcp.json");
+  const config = json(join(root, configFile)).mcpServers.agent_progress;
+  if (host === "antigravity") assert(existsSync(join(root, manifest.logo)));
+  if (host === "vscode") assert.equal(config.type, "stdio");
   const expand = (value) =>
     value.replaceAll(
       grok ? "${CURSOR_PLUGIN_ROOT}" : "${PLUGIN_ROOT}",
@@ -93,27 +105,74 @@ test("Grok GitHub import discovers a standalone plugin through its marketplace",
   }
 });
 
-test("Grok local copy launches independently and keeps Codex history separate", async () => {
-  const home = mkdtempSync(join(tmpdir(), "Agent Progress "));
-  const env = { HOME: home, USERPROFILE: home, PATH: process.env.PATH };
+test("VS Code installer passes the plugin folder to Copilot and reports missing CLI", () => {
+  const home = mkdtempSync(join(tmpdir(), "Copilot CLI "));
   const install = () =>
-    spawnSync(process.execPath, ["install.mjs", "grok"], {
-      env,
+    spawnSync(process.execPath, ["install.mjs", "vscode"], {
+      env: { HOME: home, USERPROFILE: home, PATH: home },
       encoding: "utf8",
     });
-  const clients = [];
   try {
+    const missing = install();
+    assert.notEqual(missing.status, 0);
+    assert.match(missing.stderr, /Chat: Install Plugin from Source/);
+    assert(missing.stderr.includes(resolve("plugins/vscode")));
+    writeFileSync(
+      join(home, "copilot"),
+      '#!/bin/sh\nprintf "%s\\n" "$@" > "$HOME/args"\n',
+      { mode: 0o755 },
+    );
     const result = install();
     assert.equal(result.status, 0, result.stderr);
-    const root = join(home, ".cursor", "plugins", "local", "agent-progress");
-    const grok = launch(root, "grok");
-    assert.equal(grok.command, process.execPath);
+    assert.deepEqual(
+      readFileSync(join(home, "args"), "utf8").trim().split("\n"),
+      ["plugin", "install", resolve("plugins/vscode")],
+    );
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("Four standalone packages serve the same card with isolated histories", async () => {
+  const home = mkdtempSync(join(tmpdir(), "Agent Progress "));
+  const env = { HOME: home, USERPROFILE: home, PATH: process.env.PATH };
+  const clients = [];
+  function installLocal(host, path) {
+    const install = () =>
+      spawnSync(process.execPath, ["install.mjs", host], {
+        env,
+        encoding: "utf8",
+      });
+    const result = install();
+    assert.equal(result.status, 0, result.stderr);
+    const root = join(home, path, "agent-progress");
+    const config = launch(root, host);
+    assert.equal(config.command, process.execPath);
     assert(!existsSync(join(root, "plugins", "agent-progress", "mcp.json")));
     const retry = install();
     assert.notEqual(retry.status, 0);
     assert.match(retry.stderr, /left unchanged/);
-    assert.deepEqual(launch(root, "grok"), grok);
-    for (const config of [launch(codexRoot, "codex"), grok]) {
+    assert.deepEqual(launch(root, host), config);
+    return config;
+  }
+  try {
+    const market = json(".github/plugin/marketplace.json");
+    assert.equal(market.name, "agent-progress-tools");
+    const entry = market.plugins.find((p) => p.name === "agent-progress");
+    assert.equal(entry.source, "./plugins/vscode");
+    const vsRoot = join(home, "VS Code", "agent-progress");
+    cpSync(entry.source, vsRoot, { recursive: true });
+    const configs = [
+      launch(codexRoot, "codex"),
+      installLocal("grok", ".cursor/plugins/local"),
+      installLocal("antigravity", ".gemini/config/plugins"),
+      launch(vsRoot, "vscode"),
+    ];
+    for (const config of configs) {
+      assert.deepEqual(
+        readFileSync(config.args[0]),
+        readFileSync(join(codexRoot, "server.mjs")),
+      );
       const client = new Client({ name: "packaging", version: "1" });
       clients.push(client);
       await client.connect(
@@ -139,7 +198,22 @@ test("Grok local copy launches independently and keeps Codex history separate", 
         readFileSync(join(codexRoot, "index.html"), "utf8"),
       );
     }
-    for (const db of ["progress.sqlite", "grok-build.sqlite"])
+    for (const [i, client] of clients.entries()) {
+      const list = await client.callTool({
+        name: "list_executions",
+        arguments: {},
+      });
+      assert.deepEqual(
+        list.structuredContent.runs.map((r) => r.title),
+        [configs[i].cwd],
+      );
+    }
+    for (const db of [
+      "progress.sqlite",
+      "grok-build.sqlite",
+      "antigravity.sqlite",
+      "vscode.sqlite",
+    ])
       assert(existsSync(join(home, ".agent-progress", db)));
   } finally {
     await Promise.all(clients.map((c) => c.close()));

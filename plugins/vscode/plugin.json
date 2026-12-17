@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agent-progress",
+  "version": "1.3.0",
+  "description": "Follow GitHub Copilot tasks in VS Code with a live checklist and elapsed timer."
+}

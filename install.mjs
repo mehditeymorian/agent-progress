@@ -12,19 +12,49 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { grokFiles, grokPlugin } from "./plugin-files.mjs";
+import { filesFor, packages } from "./plugin-files.mjs";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const [target = "codex", ...extra] = process.argv.slice(2);
-if (extra.length || !["codex", "grok"].includes(target)) {
-  console.error("Usage: node install.mjs [codex|grok]");
+if (extra.length || !Object.hasOwn(packages, target)) {
+  console.error("Usage: node install.mjs [codex|grok|antigravity|vscode]");
   process.exit(1);
 }
-if (target === "grok") installGrok();
-else installCodex();
+if (target === "codex") installCodex();
+else if (target === "vscode") installVSCode();
+else if (target === "antigravity")
+  installLocal(
+    join(homedir(), ".gemini", "config", "plugins"),
+    "Restart the Antigravity App and start a new conversation.",
+  );
+else
+  installLocal(
+    join(homedir(), ".cursor", "plugins", "local"),
+    "In Grok Build, run Developer: Reload Window and start a new chat.",
+  );
 
-function installGrok() {
-  const local = join(homedir(), ".cursor", "plugins", "local");
+function installVSCode() {
+  const folder = join(root, packages.vscode.dir);
+  const result = spawnSync("copilot", ["plugin", "install", folder], {
+    stdio: "inherit",
+  });
+  if (result.status !== 0) {
+    console.error(
+      (result.error?.code === "ENOENT"
+        ? "GitHub Copilot CLI was not found."
+        : "Copilot plugin installation failed.") +
+        "\nIn VS Code, run Chat: Install Plugin from Source and paste this folder path:\n" +
+        folder,
+    );
+    process.exit(result.status ?? 1);
+  }
+  console.log(
+    "Reload VS Code, check Agent Progress under Agent Customizations → Plugins and start a new Copilot chat.",
+  );
+}
+
+function installLocal(local, next) {
+  const pkg = packages[target];
   const dest = join(local, "agent-progress");
   if (existsSync(dest)) {
     console.error(
@@ -37,13 +67,13 @@ function installGrok() {
   // Stage outside the watched directory. Never link back into the checkout.
   const temp = mkdtempSync(join(dirname(local), ".agent-progress-"));
   try {
-    for (const file of grokFiles) {
+    for (const file of filesFor(pkg)) {
       const out = join(temp, file);
       mkdirSync(dirname(out), { recursive: true });
-      copyFileSync(join(root, grokPlugin, file), out);
+      copyFileSync(join(root, pkg.dir, file), out);
     }
     // GUI apps may not inherit the shell's Node version manager or PATH.
-    const configPath = join(temp, "mcp.json");
+    const configPath = join(temp, pkg.config);
     const config = JSON.parse(readFileSync(configPath, "utf8"));
     config.mcpServers.agent_progress.command = process.execPath;
     writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
@@ -52,11 +82,7 @@ function installGrok() {
     rmSync(temp, { recursive: true, force: true });
     throw error;
   }
-  console.log(
-    "Installed Agent Progress in " +
-      dest +
-      "\nIn Grok Build, run Developer: Reload Window and start a new chat.",
-  );
+  console.log("Installed Agent Progress in " + dest + "\n" + next);
 }
 
 function installCodex() {

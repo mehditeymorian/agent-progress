@@ -1,6 +1,6 @@
 import { build } from "esbuild";
 import { dirname } from "node:path";
-import { plugin as dest, grokPlugin, shared } from "./plugin-files.mjs";
+import { plugin as dest, packages, shared } from "./plugin-files.mjs";
 import { copyFile, mkdir } from "node:fs/promises";
 
 const result = await build({
@@ -50,9 +50,12 @@ writeFileSync(
 );
 await copyFile("LICENSE", dest + "/LICENSE");
 
-// A marketplace install must work without the repository or its sibling plugin.
-for (const name of shared) {
-  const target = grokPlugin + "/" + name;
-  await mkdir(dirname(target), { recursive: true });
-  await copyFile(dest + "/" + name, target);
+// Every plugin must work without the repository or sibling directories.
+for (const { dir } of Object.values(packages)) {
+  if (dir === dest) continue;
+  for (const name of shared) {
+    const target = dir + "/" + name;
+    await mkdir(dirname(target), { recursive: true });
+    await copyFile(dest + "/" + name, target);
+  }
 }

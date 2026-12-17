@@ -1,0 +1,14 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agent-progress",
+  "displayName": "Agent Progress",
+  "version": "1.3.0",
+  "description": "Follow multi-step work with a live checklist and elapsed timer in the Antigravity App.",
+  "logo": "logo.svg",
+  "suggestedPrompts": [
+    "Use Agent Progress to review this repository, run its tests and summarize the findings."
+  ],
+  "author": { "name": "mehditeymorian" },
+  "homepage": "https://github.com/mehditeymorian/agent-progress",
+  "license": "ISC"
+}
