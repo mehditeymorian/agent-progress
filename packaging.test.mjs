@@ -40,7 +40,14 @@ function launch(root, host) {
     host === "antigravity"
       ? "mcp_config.json"
       : (manifest.mcpServers ?? "mcp.json");
-  const config = json(join(root, configFile)).mcpServers.agent_progress;
+  const servers = json(join(root, configFile)).mcpServers;
+  const serverKey = host === "antigravity" ? "progress" : "agent_progress";
+  assert.deepEqual(Object.keys(servers), [serverKey]);
+  const config = servers[serverKey];
+  assert.match(
+    readFileSync(join(root, "README.md"), "utf8"),
+    /Use Agent Progress/,
+  );
   if (host === "antigravity") assert(existsSync(join(root, manifest.logo)));
   if (host === "vscode") assert.equal(config.type, "stdio");
   const expand = (value) =>

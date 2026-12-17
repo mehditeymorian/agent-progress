@@ -25,7 +25,7 @@ export const packages = {
 };
 
 export function filesFor({ manifest, config, assets = [] }) {
-  return [manifest, config, ...assets, ...shared];
+  return [manifest, config, "README.md", ...assets, ...shared];
 }
 
 export const releaseFiles = [
@@ -38,6 +38,9 @@ export const releaseFiles = [
   "plugin-files.mjs",
   "install.mjs",
   "README.md",
+  "docs/installation.md",
+  "docs/development.md",
+  "docs/distribution.md",
   "docs/images/card-light.png",
   "docs/images/card-dark.png",
   "docs/images/chat-light.png",

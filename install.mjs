@@ -75,7 +75,9 @@ function installLocal(local, next) {
     // GUI apps may not inherit the shell's Node version manager or PATH.
     const configPath = join(temp, pkg.config);
     const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.mcpServers.agent_progress.command = process.execPath;
+    for (const server of Object.values(config.mcpServers)) {
+      server.command = process.execPath;
+    }
     writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
     renameSync(temp, dest);
   } catch (error) {

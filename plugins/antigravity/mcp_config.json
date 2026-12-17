@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "agent_progress": {
+    "progress": {
       "command": "node",
       "args": ["${PLUGIN_ROOT}/server.mjs"],
       "cwd": "${PLUGIN_ROOT}",
